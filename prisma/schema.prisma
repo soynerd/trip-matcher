@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Trip {
+  id                         String    @id @default(cuid())
+  createdAt                  DateTime  @default(now())
+  name                       String?
+  whoWith                    String // solo | friends | partner | family | mixed
+  travelerCount              Int
+  budgetSlab                 String // e.g. "5000-10000"
+  status                     String    @default("collecting") // collecting | generating | ready | error
+  recommendations            Json?
+  recommendationsGeneratedAt DateTime?
+  recommendationsError       String?
+  participants               Participant[]
+}
+
+model Participant {
+  id           String    @id @default(cuid())
+  tripId       String
+  trip         Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  name         String
+  phone        String // digits with country code, no +
+  isOrganizer  Boolean   @default(false)
+  token        String    @unique
+  inviteStatus String    @default("pending") // pending | sent | failed | skipped
+  inviteError  String?
+  startingCity String?
+  completedAt  DateTime?
+  preferences  Json?
+  createdAt    DateTime  @default(now())
+
+  @@unique([tripId, phone])
+}
